@@ -1,0 +1,77 @@
+2026-04-16 00:29:14,762 INFO NARA MCP server starting
+2026-04-16 00:29:14,900 INFO NARA MCP server starting
+2026-04-16 00:29:15,043 INFO NARA MCP server starting
+2026-04-16 00:29:15,288 INFO NARA MCP server starting
+2026-04-16 00:29:15,290 ERROR nara_search_person error: NARA_API_KEY environment variable not set. Contact Catalog_API@nara.gov for an API key.
+2026-04-16 00:29:15,295 ERROR nara_search_military error: NARA_API_KEY environment variable not set. Contact Catalog_API@nara.gov for an API key.
+2026-04-16 00:29:15,453 INFO NARA MCP server starting
+2026-04-16 00:30:56,218 INFO NARA MCP server starting
+2026-04-16 00:30:56,350 INFO NARA MCP server starting
+2026-04-16 00:30:56,480 INFO NARA MCP server starting
+2026-04-16 00:30:56,690 INFO NARA MCP server starting
+2026-04-16 00:30:56,818 INFO NARA MCP server starting
+2026-04-18 22:19:04,190 INFO NARA MCP server starting
+2026-04-18 22:21:31,840 INFO API call: https://catalog.archives.gov/api/v2/records/search?q=Boucherat&rows=20&offset=0&dateRangeStart=1780&dateRangeEnd=1920
+2026-04-18 22:21:46,944 ERROR nara_search_records error: The read operation timed out
+2026-04-18 22:21:54,265 INFO API call: https://catalog.archives.gov/api/v2/records/search?q=Mauritius+consular&rows=20&offset=0&recordGroupNumbers=59&dateRangeStart=1794&dateRangeEnd=1920
+2026-04-18 22:22:09,325 ERROR nara_search_records error: The read operation timed out
+2026-04-18 22:22:11,429 INFO API call: https://catalog.archives.gov/api/v2/records/search?q=Mauritius&rows=20&offset=0&dateRangeStart=1790&dateRangeEnd=1920
+2026-04-18 22:22:26,486 ERROR nara_search_records error: The read operation timed out
+2026-04-18 22:22:51,505 INFO API call: https://catalog.archives.gov/api/v2/records/search?q=%22Minchin%22+France&rows=20&recordGroupNumbers=36%2C85%2C21&dateRangeStart=1800&dateRangeEnd=1920
+2026-04-18 22:23:06,654 ERROR nara_search_immigration error: The read operation timed out
+2026-04-18 22:24:51,099 INFO NARA MCP server starting
+2026-04-18 22:25:01,582 INFO NARA MCP server starting
+2026-04-18 22:25:30,851 INFO API call: https://catalog.archives.gov/api/v2/records/search?q=HMS+Bellerophon&rows=20&offset=0&dateRangeStart=1800&dateRangeEnd=1820
+2026-04-18 22:25:46,086 ERROR nara_search_records error: The read operation timed out
+2026-04-18 22:36:00,368 INFO NARA MCP server starting
+2026-04-18 22:36:47,532 INFO API call (attempt 1): https://catalog.archives.gov/api/v2/records/search?q=Boucherat&rows=20&offset=0
+2026-04-18 22:37:16,785 WARNING HTTP 504 on attempt 1 — retrying in 2s
+2026-04-18 22:37:18,786 INFO API call (attempt 2): https://catalog.archives.gov/api/v2/records/search?q=Boucherat&rows=20&offset=0
+2026-04-18 22:37:18,856 WARNING HTTP 504 on attempt 2 — retrying in 4s
+2026-04-18 22:37:22,856 INFO API call (attempt 3): https://catalog.archives.gov/api/v2/records/search?q=Boucherat&rows=20&offset=0
+2026-04-18 22:37:22,919 ERROR HTTP 504: {"message": "Endpoint request timed out"}
+2026-04-18 22:37:22,919 ERROR nara_search_records error: NARA API error 504: {"message": "Endpoint request timed out"}
+2026-04-18 22:39:00,797 INFO API call (attempt 1): https://catalog.archives.gov/api/v2/records/search?q=George+Bush+Navy+pilot+World+War+II&rows=20&recordGroupNumbers=407%2C147%2C338&dateRangeStart=1942&dateRangeEnd=1945
+2026-04-18 22:39:29,978 WARNING HTTP 504 on attempt 1 — retrying in 2s
+2026-04-18 22:39:31,978 INFO API call (attempt 2): https://catalog.archives.gov/api/v2/records/search?q=George+Bush+Navy+pilot+World+War+II&rows=20&recordGroupNumbers=407%2C147%2C338&dateRangeStart=1942&dateRangeEnd=1945
+2026-04-18 22:39:32,046 WARNING HTTP 504 on attempt 2 — retrying in 4s
+2026-04-18 22:39:36,046 INFO API call (attempt 3): https://catalog.archives.gov/api/v2/records/search?q=George+Bush+Navy+pilot+World+War+II&rows=20&recordGroupNumbers=407%2C147%2C338&dateRangeStart=1942&dateRangeEnd=1945
+2026-04-18 22:39:36,092 ERROR HTTP 504: {"message": "Endpoint request timed out"}
+2026-04-18 22:39:36,092 ERROR nara_search_military error: NARA API error 504: {"message": "Endpoint request timed out"}
+2026-04-18 22:39:52,008 INFO API call (attempt 1): https://catalog.archives.gov/api/v2/records/search?q=Navy+aviator+training+World+War+II&rows=20&offset=0&recordGroupNumbers=24&dateRangeStart=1942&dateRangeEnd=1946
+2026-04-18 22:40:21,156 WARNING HTTP 504 on attempt 1 — retrying in 2s
+2026-04-18 22:40:23,157 INFO API call (attempt 2): https://catalog.archives.gov/api/v2/records/search?q=Navy+aviator+training+World+War+II&rows=20&offset=0&recordGroupNumbers=24&dateRangeStart=1942&dateRangeEnd=1946
+2026-04-18 22:40:23,335 WARNING HTTP 504 on attempt 2 — retrying in 4s
+2026-04-18 22:40:27,335 INFO API call (attempt 3): https://catalog.archives.gov/api/v2/records/search?q=Navy+aviator+training+World+War+II&rows=20&offset=0&recordGroupNumbers=24&dateRangeStart=1942&dateRangeEnd=1946
+2026-04-18 22:40:27,393 ERROR HTTP 504: {"message": "Endpoint request timed out"}
+2026-04-18 22:40:27,393 ERROR nara_search_records error: NARA API error 504: {"message": "Endpoint request timed out"}
+2026-04-18 22:40:29,513 INFO API call (attempt 1): https://catalog.archives.gov/api/v2/records/search?q=George+Bush+presidential+records&rows=20&offset=0&levelOfDescriptions=series
+2026-04-18 22:40:58,677 WARNING HTTP 504 on attempt 1 — retrying in 2s
+2026-04-18 22:41:00,677 INFO API call (attempt 2): https://catalog.archives.gov/api/v2/records/search?q=George+Bush+presidential+records&rows=20&offset=0&levelOfDescriptions=series
+2026-04-18 22:41:00,743 WARNING HTTP 504 on attempt 2 — retrying in 4s
+2026-04-18 22:41:04,743 INFO API call (attempt 3): https://catalog.archives.gov/api/v2/records/search?q=George+Bush+presidential+records&rows=20&offset=0&levelOfDescriptions=series
+2026-04-18 22:41:04,812 ERROR HTTP 504: {"message": "Endpoint request timed out"}
+2026-04-18 22:41:04,812 ERROR nara_search_records error: NARA API error 504: {"message": "Endpoint request timed out"}
+2026-04-19 00:01:36,772 INFO NARA MCP server starting
+2026-04-19 00:02:20,855 INFO NARA MCP server starting
+2026-04-19 00:09:15,643 INFO NARA MCP server starting
+2026-04-19 00:21:59,178 INFO NARA MCP server starting
+2026-04-19 00:21:59,314 INFO NARA MCP server starting
+2026-04-19 00:21:59,447 INFO NARA MCP server starting
+2026-04-19 00:21:59,667 INFO NARA MCP server starting
+2026-04-19 00:21:59,805 INFO NARA MCP server starting
+2026-04-19 02:37:24,063 INFO NARA MCP server starting
+2026-04-19 02:37:24,064 INFO API call (attempt 1): https://catalog.archives.gov/api/v2/records/search?q=%22John+Smith%22+soldier&rows=20&offset=0&dateRangeStart=1880&dateRangeEnd=1950
+2026-04-19 02:37:25,308 INFO API call (attempt 1): https://catalog.archives.gov/api/v2/records/search?q=%22John+Smith%22+Ireland&rows=20&recordGroupNumbers=36%2C85%2C21
+2026-04-19 02:40:37,693 INFO NARA MCP server starting
+2026-04-19 02:40:37,830 INFO NARA MCP server starting
+2026-04-19 02:40:37,967 INFO NARA MCP server starting
+2026-04-19 02:40:38,169 INFO NARA MCP server starting
+2026-04-19 02:40:38,304 INFO NARA MCP server starting
+2026-04-19 02:40:38,444 INFO NARA MCP server starting
+2026-04-19 02:40:38,446 INFO API call (attempt 1): https://catalog.archives.gov/api/v2/records/search?q=%22Patrick+Murphy%22+soldier&rows=20&offset=0&dateRangeStart=1850&dateRangeEnd=1920
+2026-04-19 02:40:39,658 INFO API call (attempt 1): https://catalog.archives.gov/api/v2/records/search?q=Irish+Brigade+New+York&rows=20&recordGroupNumbers=94%2C109%2C15&dateRangeStart=1861&dateRangeEnd=1865
+2026-04-19 02:40:41,943 INFO API call (attempt 1): https://catalog.archives.gov/api/v2/records/search?q=%22Friedrich+Schmidt%22+Germany&rows=20&recordGroupNumbers=36%2C85%2C21&dateRangeStart=1880&dateRangeEnd=1910
+2026-04-19 02:40:43,210 INFO API call (attempt 1): https://catalog.archives.gov/api/v2/records/search?q=Freedmen+Bureau+labour+contracts&rows=20&offset=0&recordGroupNumbers=105&dateRangeStart=1865&dateRangeEnd=1872
+2026-04-19 02:40:45,416 INFO API call (attempt 1): https://catalog.archives.gov/api/v2/records/search?q=Cuban+missile+crisis+kennedy&rows=20&resultTypes=Presidential&dateRangeStart=1961&dateRangeEnd=1963
+2026-04-19 02:40:47,693 INFO NARA MCP server starting

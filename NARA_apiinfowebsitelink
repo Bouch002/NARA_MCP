@@ -1,0 +1,365 @@
+NextGen Catalog API
+ 0.2.0 
+OAS3
+/api/v2/swagger.json
+This is the NextGen Catalog API application made with Express and documented with Swagger.
+
+This API requires the use of an API key in order to access. Once you have obtained an API key, you can pass the API key into a REST API call in the x-api-key header of the request. For example, the request might look like
+
+curl --location --request GET 'https://catalog.archives.gov/api/v2/records/search?q=constitution'
+--header 'Content-Type: application/json'
+--header 'x-api-key: API_KEY'
+where API_KEY is the key string of your API key.
+
+For write operations, in addition to the API key, a user ID in the format of a Universally Unique Identifier (UUID) is required in the body of the request. For example, a request to POST a tag might look like:
+
+curl --location --request POST 'https://catalog.archives.gov/api/v2/tags'
+--header 'Content-Type: application/json'
+--data-raw '{
+"tag": "example tag",
+"targetNaId": 1667751,
+"userId": "USER_UUID"
+}'
+where USER_UUID is the UUID of the user.
+
+Please contact O&M at Catalog_API@nara.gov for an API Key.
+
+Servers
+
+https://catalog.archives.gov/api/v2/
+Records
+Record description search and data retrieval
+
+
+
+GET
+/records/search
+Get records by using url parameters to perform a catalog search.
+
+GET
+/records/search/by-other-extracted-text
+Get records by using other extracted text to perform a catalog search.
+
+GET
+/records/search/by-contribution
+Get records related to contributions by using url parameters to perform a catalog search.
+
+GET
+/records/search/by-tag
+Get records related to tags by using url parameters to perform a catalog search.
+
+GET
+/records/search/by-transcription
+Get records related to transcriptions by using url parameters to perform a catalog search.
+
+GET
+/records/search/by-comment
+Get records related to comments by using url parameters to perform a catalog search.
+
+GET
+/records/parentNaId/{parentNaId}
+Get records which are immediate children of a specified parentNaId.
+Contributions
+Contribution search and data retrieval; Contributions include Tags, Transcriptions, and Comments - search/retrieve contributions when you want to return any contribution type.
+
+
+
+PUT
+/contributions/
+Update a contribution.
+
+GET
+/contributions/
+Get contribution data directly from the database.
+
+GET
+/contributions/search
+Get search results for contributions data by sending a request with search parameters to the catalog.
+
+GET
+/contributions/targetObjectId/{targetObjectId}
+Get contribution data by target object id directly from the database.
+
+GET
+/contributions/parentContributionId/{parentContributionId}
+Get contribution data by parent contribution id directly from the database.
+
+GET
+/contributions/contributionId/{contributionId}
+Get contribution data by contribution id directly from the database.
+
+GET
+/contributions/userId/{userId}
+Get contribution data by user id directly from the database.
+
+GET
+/contributions/targetNaId/{targetNaId}
+Get contribution data by target naId directly from the database.
+
+DELETE
+/contributions/delete
+Deactivate/remove a contribution.
+Tags
+Tag search and data retrieval
+
+
+
+GET
+/tags/search
+Get search results for tag data by sending a request with search parameters to the catalog.
+
+GET
+/tags/{id}
+Get a single tag object by tag id.
+
+GET
+/tags/naId/{naId}
+Get tags by their parent record's naId.
+
+GET
+/tags/userId/{userId}
+Get tags by their contributor's userId.
+
+POST
+/tags/
+Add a tag.
+
+DELETE
+/tags/:contributionId
+Deactivate/remove a tag.
+Transcriptions
+Transcription search and data retrieval
+
+
+
+GET
+/transcriptions/search
+Get search results for transcriptions data by sending a request with search parameters to the catalog.
+
+GET
+/transcriptions/{id}
+Get a single transcription object by transcription id.
+
+GET
+/transcriptions/naId/{naId}
+Get transcriptions by their parent record's naId.
+
+GET
+/transcriptions/userId/{userId}
+Get transcriptions by their contributor's userId.
+
+PUT
+/transcriptions/
+Add or update a transcription.
+
+POST
+/transcriptions/
+Add a transcription.
+
+POST
+/transcriptions/history/:parentContributionId
+Get the history of a transcription.
+
+DELETE
+/transcriptions/:contributionId/justificationId/:justificationId
+Deactivate a transcription.
+
+POST
+/transcriptions/:contributionId/justificationId/:justificationId
+Activate a transcription.
+Comments
+Comment search and data retrieval
+
+
+
+GET
+/comments/search
+Get search results for comment data by sending a request with search parameters to the catalog.
+
+GET
+/comments/{id}
+Get a single comment object by comment id.
+
+GET
+/comments/naId/{naId}
+Get comments by their parent record's naId.
+
+GET
+/comments/userId/{userId}
+Get comments by their contributor's userId.
+
+POST
+/comments/
+Add a comment.
+
+PATCH
+/comments/{contributionId}
+Update a comment.
+
+DELETE
+/comments/{contributionId}
+Deactivate/remove a comment.
+Online Availability
+Information about record online availability
+
+
+
+GET
+/online-availability
+Get all online availability information.
+
+GET
+/online-availability/naId/{naId}
+Get all online availability information for a record with the given naId.
+
+PUT
+/online-availability/update
+Update or insert online availability information given a record's naId.
+
+DELETE
+/online-availability/delete
+Completely remove online availability information for a given record naId.
+Announcements
+For important announcements
+
+
+
+GET
+/announcements/latest
+Get a list of active announcements.
+
+GET
+/announcements
+Get a list of announcements.
+
+POST
+/announcements
+Create a new announcement.
+
+
+PUT
+/announcements/{announcement_id}
+Update an existing announcement.
+
+Accounts
+
+
+GET
+/users/userId/{userId}
+Get public account data by account id directly from the database.
+
+GET
+/users/userName/{userName}
+Get public account data by account id directly from the database.
+
+GET
+/users
+Get public account data directly from the database
+
+PUT
+/users/lastViewedNotificationsAt/:userId
+Update the timestamp of the last time the user viewed their notifications.
+Justifications
+
+
+GET
+/justifications
+Get justifications directly from the database.
+Statistics
+
+
+GET
+/records/stats
+Retrieve statistics related to user contributions.
+Utilities
+
+
+POST
+/fetch-coords
+Fetch JSON data from S3 based on a provided URL.
+Other Extracted Text
+
+
+GET
+/other-extracted-text/search
+Get search results for active contribution data by sending a request to the catalog with other extracted text as a search parameter.
+Users
+
+
+PATCH
+/users
+Update user information given a user's email.
+
+PATCH
+/users/username
+Update a users username given their userId.
+
+GET
+/users/notifications/:userId
+Recieve the users notifications.
+Partner
+
+
+POST
+/partners/create
+Create a new partner.
+
+
+GET
+/partners/search
+Search for partners
+
+
+PATCH
+/partners/update
+Update partner name.
+
+
+GET
+/partners/contributions/partnerNameId/{partnerNameId}
+Get partner contributions by partnerNameId.
+
+
+GET
+/partners/contributions/fullName/{fullName}
+Get partner contributions by fullName.
+
+Metadata
+
+
+GET
+/metadata/naid-availability/naid/{naId}
+Get digital object IDs by matching Ancestry metadata in partner-metadata index.
+Extracted Text
+
+
+GET
+/extractedText/{naId}
+Get extracted text for a given naid and digital object ID.
+
+Schemas
+collection
+comment
+fileUnit
+geographicPlaceName
+item
+itemAv
+organization
+person
+recordGroup
+series
+specificRecordsType
+tag
+TopicalSubject
+transcription
+tagBody
+commentBody
+commentUpdateBody
+transcriptionBody
+onlineAvailabilityBody
+userUpdateBody
+usernameUpdateBody
+contributionRecord
+contributionStat
+metaData
+user
