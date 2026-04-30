@@ -75,3 +75,39 @@
 2026-04-19 02:40:43,210 INFO API call (attempt 1): https://catalog.archives.gov/api/v2/records/search?q=Freedmen+Bureau+labour+contracts&rows=20&offset=0&recordGroupNumbers=105&dateRangeStart=1865&dateRangeEnd=1872
 2026-04-19 02:40:45,416 INFO API call (attempt 1): https://catalog.archives.gov/api/v2/records/search?q=Cuban+missile+crisis+kennedy&rows=20&resultTypes=Presidential&dateRangeStart=1961&dateRangeEnd=1963
 2026-04-19 02:40:47,693 INFO NARA MCP server starting
+2026-04-19 02:51:26,729 INFO NARA MCP server starting
+2026-04-19 04:31:10,829 INFO API call (attempt 1): https://catalog.archives.gov/api/v2/records/search?q=%22John+Gillan%22+United+Kingdom&rows=20&recordGroupNumbers=36%2C85%2C21&dateRangeStart=2016&dateRangeEnd=2021
+2026-04-19 04:31:13,517 ERROR HTTP 500: {"message": "Internal server error"}
+2026-04-19 04:31:13,517 ERROR nara_search_immigration error: NARA API error 500: {"message": "Internal server error"}
+2026-04-19 04:31:53,554 INFO API call (attempt 1): https://catalog.archives.gov/api/v2/records/search?q=%22John+Gillan%22+United+Kingdom&rows=20&recordGroupNumbers=36%2C85%2C21&dateRangeStart=1916&dateRangeEnd=1921
+2026-04-19 04:31:56,221 ERROR HTTP 500: {"message": "Internal server error"}
+2026-04-19 04:31:56,222 ERROR nara_search_immigration error: NARA API error 500: {"message": "Internal server error"}
+2026-04-19 04:32:10,405 INFO API call (attempt 1): https://catalog.archives.gov/api/v2/records/search?q=%22John+Gillan%22+immigration+Agent&rows=20&offset=0
+2026-04-19 04:32:51,159 INFO API call (attempt 1): https://catalog.archives.gov/api/v2/records/search?naIds=314109661&rows=1
+2026-04-19 04:32:51,323 ERROR HTTP 400: {"error":{"message":"No search terms entered","description":"The system needs one or more search terms to proceed.","action":"Please enter a new search to continue.","id":"422: No search terms entered"}}
+2026-04-19 04:32:51,324 ERROR nara_get_record error: NARA API error 400: {"error":{"message":"No search terms entered","description":"The system needs one or more search terms to proceed.","action":"Please enter a new search to continue.","id":"422: No search terms entered
+2026-04-19 04:33:00,496 INFO API call (attempt 1): https://catalog.archives.gov/api/v2/records/search?q=Gillan+passenger+manifest+arrival&rows=20&offset=0&recordGroupNumbers=36&dateRangeStart=1916&dateRangeEnd=1921
+2026-04-19 15:25:23,032 INFO NARA MCP server starting
+2026-04-19 15:25:23,035 INFO API call (attempt 1): https://catalog.archives.gov/api/v2/records/search?q=Irish+Brigade&rows=20&recordGroupNumbers=94%2C109%2C15
+2026-04-19 15:25:52,375 WARNING HTTP 504 on attempt 1 — retrying in 2s
+2026-04-19 15:25:54,375 INFO API call (attempt 2): https://catalog.archives.gov/api/v2/records/search?q=Irish+Brigade&rows=20&recordGroupNumbers=94%2C109%2C15
+2026-04-19 15:25:54,448 WARNING HTTP 504 on attempt 2 — retrying in 4s
+2026-04-19 15:25:58,449 INFO API call (attempt 3): https://catalog.archives.gov/api/v2/records/search?q=Irish+Brigade&rows=20&recordGroupNumbers=94%2C109%2C15
+2026-04-19 15:25:58,514 ERROR HTTP 504: {"message": "Endpoint request timed out"}
+2026-04-19 15:25:58,514 ERROR nara_search_military error: NARA API error 504: {"message": "Endpoint request timed out"}
+2026-04-19 15:25:59,449 INFO API call (attempt 1): https://catalog.archives.gov/api/v2/records/search?q=69th+New+York+Infantry+Irish&rows=20&recordGroupNumbers=94%2C109%2C15
+2026-04-19 17:31:46,806 INFO NARA MCP server starting
+2026-04-19 17:33:13,224 INFO NARA MCP server starting
+2026-04-19 21:17:33,821 INFO NARA MCP server starting
+2026-04-20 16:35:55,547 INFO NARA MCP server starting
+2026-04-21 01:24:51,779 INFO NARA MCP server starting
+2026-04-21 02:06:17,355 INFO API call (attempt 1): https://catalog.archives.gov/api/v2/records/search?q=%22James+Humphrey+Cotton+Minchin%22+immigration+Army+Officer&rows=20&offset=0&dateRangeStart=1894&dateRangeEnd=1966
+2026-04-21 02:33:35,807 INFO API call (attempt 1): https://catalog.archives.gov/api/v2/records/search?q=%22James+George+Cotton+Minchin%22+immigration&rows=20&offset=0&dateRangeStart=1860&dateRangeEnd=1920
+2026-04-21 05:20:28,378 INFO API call (attempt 1): https://catalog.archives.gov/api/v2/records/search?q=%22James+Minchin%22+immigration+military&rows=20&offset=0&dateRangeStart=1894&dateRangeEnd=1966
+2026-04-21 06:02:32,087 INFO NARA MCP server starting
+2026-04-21 19:41:14,021 INFO NARA MCP server starting
+2026-04-22 02:38:24,962 INFO API call (attempt 1): https://catalog.archives.gov/api/v2/records/search?q=Alfred+Cecil+Denne&rows=20&offset=0
+2026-04-22 02:45:30,412 INFO API call (attempt 1): https://catalog.archives.gov/api/v2/records/search?q=Denne+Malta&rows=20&offset=0&dateRangeStart=1900&dateRangeEnd=1944
+2026-04-24 21:32:54,817 INFO NARA MCP server starting
+2026-04-26 23:07:04,499 INFO NARA MCP server starting
+2026-04-28 23:56:56,733 INFO NARA MCP server starting
