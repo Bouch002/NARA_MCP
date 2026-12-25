@@ -30,6 +30,10 @@ LOG_PATH    = SERVER_DIR / "nara_mcp.log"
 NARA_API_BASE = "https://catalog.archives.gov/api/v2"
 NARA_API_KEY  = os.environ.get("NARA_API_KEY", "")
 
+# Part of every cache key. Raise it when the way we query NARA changes, so that
+# results saved by the older code are not served again.
+CACHE_VERSION = 2
+
 RATE_LIMIT_INTERVAL = 1.0   # seconds between live API calls
 MAX_RESULTS         = 20
 
@@ -100,7 +104,9 @@ def _get_db() -> sqlite3.Connection:
     return _db
 
 def _cache_key(params: dict) -> str:
-    normalised = json.dumps(params, sort_keys=True, ensure_ascii=False)
+    normalised = json.dumps(
+        {**params, "_cache_version": CACHE_VERSION}, sort_keys=True, ensure_ascii=False
+    )
     return hashlib.sha256(normalised.encode()).hexdigest()
 
 def _cache_lookup(tool: str, params_hash: str) -> tuple[int, list[dict]] | None:
@@ -149,9 +155,12 @@ def _cache_store(
                  date_start, date_end, held_by, online, catalog_url, last_seen)
             VALUES (?,?,?,?,?,?,?,?,?,?,?, datetime('now'))
             ON CONFLICT(naid) DO UPDATE SET
-                title       = excluded.title,
-                description = excluded.description,
-                last_seen   = excluded.last_seen
+                title        = excluded.title,
+                description  = excluded.description,
+                record_group = excluded.record_group,
+                date_start   = excluded.date_start,
+                date_end     = excluded.date_end,
+                last_seen    = excluded.last_seen
         """, (
             r.get("naid", ""), r.get("reference", ""), r.get("title", ""),
             r.get("description", ""), r.get("level", ""), r.get("record_group", ""),
@@ -211,10 +220,80 @@ def _api_call(endpoint: str, params: dict, *, _attempt: int = 1) -> dict:
         log.error("Network error (all attempts exhausted): %s", e)
         raise RuntimeError(f"Network error after {max_attempts} attempts: {e}")
 
+def _record_dates(rec: dict) -> tuple[str, str]:
+    """Return (start, end) years, or blanks when the record itself carries no dates."""
+    def year(value: object) -> str:
+        if not isinstance(value, dict):
+            return ""
+        return str(value.get("year") or str(value.get("logicalDate") or "")[:4])
+
+    for prefix in ("inclusive", "coverage"):
+        start = year(rec.get(f"{prefix}StartDate"))
+        end   = year(rec.get(f"{prefix}EndDate"))
+        if start or end:
+            return start, end
+    years = sorted(filter(None, map(year, rec.get("productionDates") or [])))
+    return (years[0], years[-1]) if years else ("", "")
+
+
+def _search_records(
+    query:         str,
+    record_groups: list[str] | None = None,
+    date_from:     int | None = None,
+    date_to:       int | None = None,
+    level:         str | None = None,
+    limit:         int = MAX_RESULTS,
+) -> list[dict]:
+    """
+    Run a catalog search. Raises if any request fails.
+
+    Parameter names follow https://catalog.archives.gov/api/v2/swagger.json.
+    NARA silently ignores names it does not know, so a misspelt filter returns
+    unfiltered results rather than an error.
+    """
+    api_params: dict = {"q": query, "limit": limit}
+    if date_from:
+        api_params["startDate"] = str(date_from)
+    if date_to:
+        api_params["endDate"] = str(date_to)
+    if level:
+        api_params["levelOfDescription"] = level
+
+    if not record_groups:
+        return _parse_records(_api_call("records/search", api_params))
+
+    # recordGroupNumber is documented as a single value: one request per group.
+    api_params["limit"] = -(-limit // len(record_groups))
+    found: dict[str, dict] = {}
+    for group in record_groups:
+        raw = _api_call("records/search", {**api_params, "recordGroupNumber": group})
+        for record in _parse_records(raw):
+            found.setdefault(record["naid"], record)
+    return list(found.values())
+
+
+def _mark_failed(response: dict, exc: Exception) -> dict:
+    """Turn a response into an explicit failure, keeping any manual-search links."""
+    return {
+        "search_failed": True,
+        "error": str(exc),
+        "warning": (
+            "The NARA search did not complete, so this is NOT evidence that no "
+            "records exist. Nothing was cached; run the search again."
+        ),
+        **response,
+        "result_count": None,
+    }
+
+
 def _parse_records(raw: dict) -> list[dict]:
     """Normalise a NARA API v2 search response into a flat list of record dicts."""
     results = []
-    hits = raw.get("body", {}).get("hits", {}).get("hits", [])
+    try:
+        hits = raw["body"]["hits"]["hits"]
+    except (KeyError, TypeError):
+        # Not a search response. Never let this pass as "no records found".
+        raise RuntimeError(f"Unexpected NARA API response: {str(raw)[:200]}") from None
     for hit in hits:
         src  = hit.get("_source", {})
         naid = str(hit.get("_id", ""))
@@ -233,20 +312,16 @@ def _parse_records(raw: dict) -> list[dict]:
             scope = " ".join(str(s) for s in scope)
         description = scope[:500]
 
-        # Dates — stored as inclusiveDates.inclusiveDateRange or coverageDates
-        date_range = rec.get("inclusiveDates", {}).get("inclusiveDateRange", {})
-        if not date_range:
-            date_range = rec.get("coverageDates", {}).get("coverageDateRange", {})
-        date_start = str(date_range.get("fromYear", date_range.get("startDate", "")))
-        date_end   = str(date_range.get("toYear",   date_range.get("endDate",   "")))
+        date_start, date_end = _record_dates(rec)
 
         reference    = rec.get("localIdentifier", "")
         level        = rec.get("levelOfDescription", "")
 
-        # Record group from metadata.controlGroup
-        meta = src.get("metadata", {})
-        cg   = meta.get("controlGroup", {})
-        record_group = str(cg.get("naId", ""))
+        # Record group number: on the record itself, or on its record group ancestor
+        record_group = str(rec.get("recordGroupNumber") or next(
+            (a["recordGroupNumber"] for a in rec.get("ancestors") or []
+             if a.get("recordGroupNumber")), ""
+        ))
 
         # Holding location
         held_by = ""
@@ -1047,22 +1122,14 @@ def tool_nara_search_person(
     if occupation:
         query_parts.append(occupation)
 
-    api_params: dict = {
-        "q":    " ".join(query_parts),
-        "rows": MAX_RESULTS,
-        "offset": 0,
-    }
-    if date_from:
-        api_params["dateRangeStart"] = str(date_from)
-    if date_to:
-        api_params["dateRangeEnd"] = str(date_to)
-
     try:
-        raw     = _api_call("records/search", api_params)
-        records = _parse_records(raw)
+        records = _search_records(" ".join(query_parts), None, date_from, date_to)
     except Exception as exc:
         log.error("nara_search_person error: %s", exc)
-        records = []
+        return _mark_failed(_build_person_response(
+            forename, surname, date_from, date_to,
+            birthplace, occupation, eligibility, [], from_cache=False,
+        ), exc)
 
     _cache_store("nara_search_person", params_hash, gedcom_id, records)
     return _build_person_response(
@@ -1152,22 +1219,13 @@ def tool_nara_search_records(
         _, records = cached
         return {"from_cache": True, "result_count": len(records), "records": records}
 
-    api_params: dict = {"q": query, "rows": MAX_RESULTS, "offset": 0}
-    if collection:
-        api_params["recordGroupNumbers"] = collection
-    if date_from:
-        api_params["dateRangeStart"] = str(date_from)
-    if date_to:
-        api_params["dateRangeEnd"] = str(date_to)
-    if level:
-        api_params["levelOfDescriptions"] = level
-
     try:
-        raw     = _api_call("records/search", api_params)
-        records = _parse_records(raw)
+        records = _search_records(
+            query, [collection] if collection else None, date_from, date_to, level
+        )
     except Exception as exc:
         log.error("nara_search_records error: %s", exc)
-        records = []
+        return _mark_failed({"from_cache": False, "records": []}, exc)
 
     _cache_store("nara_search_records", params_hash, gedcom_id, records)
     return {"from_cache": False, "result_count": len(records), "records": records}
@@ -1198,22 +1256,11 @@ def tool_nara_search_military(
         _, records = cached
         return _build_military_response(records, from_cache=True)
 
-    api_params: dict = {
-        "q":                 query,
-        "rows":              MAX_RESULTS,
-        "recordGroupNumbers": ",".join(rg_numbers),
-    }
-    if date_from:
-        api_params["dateRangeStart"] = str(date_from)
-    if date_to:
-        api_params["dateRangeEnd"] = str(date_to)
-
     try:
-        raw     = _api_call("records/search", api_params)
-        records = _parse_records(raw)
+        records = _search_records(query, rg_numbers, date_from, date_to)
     except Exception as exc:
         log.error("nara_search_military error: %s", exc)
-        records = []
+        return _mark_failed(_build_military_response([], from_cache=False), exc)
 
     _cache_store("nara_search_military", params_hash, gedcom_id, records)
     return _build_military_response(records, from_cache=False)
@@ -1293,22 +1340,21 @@ def tool_nara_search_immigration(
     if origin_country:
         query_parts.append(origin_country)
 
-    api_params: dict = {
-        "q":                 " ".join(query_parts),
-        "rows":              MAX_RESULTS,
-        "recordGroupNumbers": "36,85,21",   # Customs, INS, District Courts
-    }
-    if arrival_year_from:
-        api_params["dateRangeStart"] = str(arrival_year_from)
-    if arrival_year_to:
-        api_params["dateRangeEnd"] = str(arrival_year_to)
-
     try:
-        raw     = _api_call("records/search", api_params)
-        records = _parse_records(raw)
+        records = _search_records(
+            " ".join(query_parts),
+            ["36", "85", "21"],   # Customs, INS, District Courts
+            arrival_year_from, arrival_year_to,
+        )
     except Exception as exc:
         log.error("nara_search_immigration error: %s", exc)
-        records = []
+        return _mark_failed({
+            "from_cache": False,
+            "records":    [],
+            "supplementary": _build_immigration_links(
+                forename or "", surname, arrival_year_from, origin_country
+            ),
+        }, exc)
 
     _cache_store("nara_search_immigration", params_hash, gedcom_id, records)
     return {
@@ -1344,16 +1390,16 @@ def tool_nara_get_record(
 
     # Numeric → direct NaId lookup; anything else → exact-phrase search
     if identifier.strip().isdigit():
-        api_params: dict = {"naIds": identifier.strip(), "rows": 1}
+        api_params: dict = {"naId_is": identifier.strip(), "limit": 1}
     else:
-        api_params = {"q": f'"{identifier}"', "rows": 5}
+        api_params = {"q": f'"{identifier}"', "limit": 5}
 
     try:
         raw     = _api_call("records/search", api_params)
         records = _parse_records(raw)
     except Exception as exc:
         log.error("nara_get_record error: %s", exc)
-        records = []
+        return _mark_failed({"from_cache": False, "record": None}, exc)
 
     _cache_store("nara_get_record", params_hash, gedcom_id, records)
 
@@ -1403,31 +1449,27 @@ def tool_nara_search_presidential(
     if president:
         query_parts.append(president)
 
-    api_params: dict = {
-        "q":           " ".join(query_parts),
-        "rows":        MAX_RESULTS,
-        "resultTypes": "Presidential",
-    }
-    if date_from:
-        api_params["dateRangeStart"] = str(date_from)
-    if date_to:
-        api_params["dateRangeEnd"] = str(date_to)
-
-    try:
-        raw     = _api_call("records/search", api_params)
-        records = _parse_records(raw)
-    except Exception as exc:
-        log.error("nara_search_presidential error: %s", exc)
-        records = []
-
-    _cache_store("nara_search_presidential", params_hash, gedcom_id, records)
-
     library_name: str | None = None
     if president:
         for key, name in _PRESIDENTIAL_LIBRARIES.items():
             if key in president.lower():
                 library_name = name
                 break
+
+    # NARA has no "presidential" filter, so keep only what a presidential library
+    # holds. It names them e.g. "John F. Kennedy Library".
+    surname = library_name.split(" Presidential")[0].split()[-1] if library_name else ""
+    try:
+        found = _search_records(" ".join(query_parts), None, date_from, date_to, limit=100)
+    except Exception as exc:
+        log.error("nara_search_presidential error: %s", exc)
+        return _mark_failed({"from_cache": False, "records": []}, exc)
+    records = [
+        r for r in found
+        if r["held_by"].endswith("Library") and surname in r["held_by"]
+    ][:MAX_RESULTS]
+
+    _cache_store("nara_search_presidential", params_hash, gedcom_id, records)
 
     return {
         "from_cache":   False,
@@ -1668,11 +1710,14 @@ def _dispatch(name: str, args: dict) -> dict:
         else:
             return _tool_result(json.dumps({"error": f"Unknown tool: {name}"}))
 
-        return _tool_result(json.dumps(result, indent=2, ensure_ascii=False))
+        response = _tool_result(json.dumps(result, indent=2, ensure_ascii=False))
+        if result.get("search_failed"):
+            response["isError"] = True
+        return response
 
     except Exception as exc:
         log.error("Tool %s error: %s", name, exc, exc_info=True)
-        return _tool_result(json.dumps({"error": str(exc)}))
+        return {**_tool_result(json.dumps({"error": str(exc)})), "isError": True}
 
 
 def _send(msg: dict) -> None:
